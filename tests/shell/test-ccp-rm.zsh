@@ -29,6 +29,17 @@ t_profile_with_data() {
   for n in "$@"; do print -r -- '{}' > "$T_HOME/.claude-profiles/$n/.claude.json"; done
 }
 
+# 还登录着的档案：钥匙串里有它的凭据项
+t_logged_in_profile() {  # 名字
+  t_profile_with_data "$1"
+  t_keychain_item "$(service_for "$T_HOME/.claude-profiles/$1")" tester secret
+}
+
+# 假 claude 的钩子：模拟用户在打开的 Claude Code 里 /logout（删掉钥匙串项）
+logout_hook() {  # 名字
+  print -r -- "rm -rf -- \"\$FAKE_SECURITY_DIR/items/$(service_for "$T_HOME/.claude-profiles/$1")\""
+}
+
 # ---------- 确认 ----------
 
 test_logged_out_profile_is_deleted_after_confirmation() {
@@ -59,9 +70,9 @@ test_asks_for_confirmation_naming_the_profile() {
 }
 
 test_successful_removal_writes_only_to_stdout() {
-  t_profile_with_data work
+  t_logged_in_profile work
   t_stdin y
-  t_ccp -- rm work
+  t_ccp FAKE_CLAUDE_HOOK="$(logout_hook work)" -- rm work
   assert_rc 0
   assert_contains "$T_OUT" "[y/N]" "确认提示"
   assert_contains "$T_OUT" /logout "应提示在打开的 Claude Code 里执行 /logout"
@@ -92,11 +103,24 @@ test_no_input_counts_as_declining() {
 
 # ---------- 登出 ----------
 
-test_launches_claude_code_of_the_removed_profile() {
-  t_profile_with_data work personal
-  t_active personal
+test_already_logged_out_profile_is_deleted_without_launching_claude_code() {
+  t_profile_with_data work
   t_stdin y
   t_ccp -- rm work
+  assert_rc 0
+  [[ ! -e $T_HOME/.claude-profiles/work ]] || fail "档案目录应已删除"
+  assert_claude_calls 0
+  [[ $T_OUT != */logout* ]] || fail "已登出时不应提示 /logout：$T_OUT"
+  assert_contains "$T_OUT" "已删除" "结果"
+  assert_stderr_empty
+}
+
+test_launches_claude_code_of_the_removed_profile() {
+  t_profile_with_data personal
+  t_logged_in_profile work
+  t_active personal
+  t_stdin y
+  t_ccp FAKE_CLAUDE_HOOK="$(logout_hook work)" -- rm work
   assert_rc 0
   assert_claude_calls 1
   assert_claude_config_dir "$T_HOME/.claude-profiles/work"
@@ -104,9 +128,9 @@ test_launches_claude_code_of_the_removed_profile() {
 }
 
 test_config_dir_is_normalized_even_if_home_ends_with_slash() {
-  t_profile_with_data work
+  t_logged_in_profile work
   t_stdin y
-  t_ccp HOME="$T_HOME/" -- rm work
+  t_ccp HOME="$T_HOME/" FAKE_CLAUDE_HOOK="$(logout_hook work)" -- rm work
   assert_rc 0
   assert_claude_config_dir "$T_HOME/.claude-profiles/work"
 }
@@ -114,19 +138,19 @@ test_config_dir_is_normalized_even_if_home_ends_with_slash() {
 # ---------- Claude Code 的工作目录（ticket 21） ----------
 
 test_claude_starts_in_neutral_dir_when_run_from_home() {
-  t_profile_with_data work
+  t_logged_in_profile work
   t_stdin y
-  t_ccp_in "$T_HOME" rm work
+  t_ccp_in "$T_HOME" FAKE_CLAUDE_HOOK="$(logout_hook work)" -- rm work
   assert_rc 0
   assert_claude_in_neutral_dir work "$T_HOME" > /dev/null
   [[ ! -e $T_HOME/.claude-profiles/work ]] || fail "档案目录（连同工作目录）应已删除"
 }
 
 test_claude_starts_in_neutral_dir_when_run_from_a_project_dir() {
-  t_profile_with_data work
+  t_logged_in_profile work
   mkdir -p -- "$T/project/.claude" || exit 1
   t_stdin y
-  t_ccp_in "$T/project" rm work
+  t_ccp_in "$T/project" FAKE_CLAUDE_HOOK="$(logout_hook work)" -- rm work
   assert_rc 0
   assert_claude_in_neutral_dir work "$T/project" > /dev/null
 }
@@ -137,17 +161,20 @@ test_uses_the_same_dir_as_add_so_trust_is_asked_at_most_once() {
   assert_rc 0
   local add_cwd
   add_cwd=$(assert_claude_in_neutral_dir work "$T_HOME")
+  t_keychain_item "$(service_for "$T_HOME/.claude-profiles/work")" tester secret
   t_stdin y
-  t_ccp_in "$T_HOME" rm work
+  t_ccp_in "$T_HOME" FAKE_CLAUDE_HOOK="$(logout_hook work)" -- rm work
   assert_rc 0
+  assert_claude_calls 2
   assert_eq "$(assert_claude_in_neutral_dir work "$T_HOME")" "$add_cwd" "rm 与 add 的工作目录"
 }
 
 test_neutral_dir_is_empty_when_claude_starts() {
-  t_profile_with_data work
+  t_logged_in_profile work
   t_stdin y
-  t_ccp_in "$T_HOME" FAKE_CLAUDE_HOOK='print -rl -- *(DN) > "$FAKE_CLAUDE_LOG_DIR/cwd-entries"' -- rm work
+  t_ccp_in "$T_HOME" FAKE_CLAUDE_HOOK='print -rl -- *(DN) > "$FAKE_CLAUDE_LOG_DIR/cwd-entries"'"; $(logout_hook work)" -- rm work
   assert_rc 0
+  [[ -f $T_CLAUDE_LOG/cwd-entries ]] || fail "假 claude 应已启动"
   assert_eq "$(< $T_CLAUDE_LOG/cwd-entries)" "" "claude 启动时工作目录里的内容"
 }
 
@@ -165,9 +192,9 @@ test_refused_removal_leaves_nothing_outside_the_profile_dir() {
 }
 
 test_explains_that_trusting_the_neutral_dir_is_safe() {
-  t_profile_with_data work
+  t_logged_in_profile work
   t_stdin y
-  t_ccp_in "$T_HOME" rm work
+  t_ccp_in "$T_HOME" FAKE_CLAUDE_HOOK="$(logout_hook work)" -- rm work
   assert_rc 0
   assert_contains "$T_OUT" "信任" "应说明 Claude Code 可能询问是否信任"
   assert_contains "$T_OUT" "Yes" "应说明可以放心选 Yes"
@@ -258,6 +285,22 @@ test_deletes_symlinks_but_keeps_shared_resources_in_default_profile() {
   assert_eq "$(< $d/skills/my-skill/SKILL.md)" skill "默认档案的技能"
   assert_eq "$(< $d/projects/proj/s.jsonl)" session "默认档案的项目会话历史"
   [[ -d $d/plugins ]] || fail "默认档案的 plugins/ 应保留"
+}
+
+test_deletion_retries_while_claude_leftovers_still_write() {
+  # Claude Code 退出后，它留下的进程还会往档案目录里写一小会儿，rm -rf 因此报 Directory not empty
+  t_logged_in_profile work
+  t_stdin y
+  # 几个后台进程持续 1 秒不断新建文件（目录被删后新建失败，不会把目录建回来）
+  t_ccp FAKE_CLAUDE_HOOK="$(logout_hook work)"'
+    zmodload zsh/datetime; float end=$(( EPOCHREALTIME + 1 )); integer w
+    for w in 1 2 3 4; do
+      { integer i; while (( EPOCHREALTIME < end )); do : > "$CLAUDE_CONFIG_DIR/late-$w-$(( ++i ))"; done
+      } </dev/null >/dev/null 2>&1 &!
+    done
+    /bin/sleep 0.1' -- rm work
+  assert_rc 0
+  [[ ! -e $T_HOME/.claude-profiles/work ]] || fail "档案目录应已删除"
 }
 
 test_other_profiles_and_active_record_are_untouched() {

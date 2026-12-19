@@ -173,7 +173,7 @@ ccp 的路径先按 sh 引用（只在需要时加引号），再按 JSON 字符
 
 ## ccp rm 的删除条件
 
-`ccp rm <名字>` 先拒绝默认档案、当前档案、不合规或不存在的档案；然后请用户确认，以 `CLAUDE_CONFIG_DIR=<档案目录>` 在档案的 `.ccp-workdir` 里启动 `claude` 让用户 `/logout`，再用 `security find-generic-password -s <service 名>`（不带 `-w`）检查钥匙串项。只有退出码 44（钥匙串项不存在）才删除档案目录；还在（0）或查询失败（其他退出码）都拒绝删除。
+`ccp rm <名字>` 先拒绝默认档案、当前档案、不合规或不存在的档案；然后请用户确认，用 `security find-generic-password -s <service 名>`（不带 `-w`）检查钥匙串项：已经不存在（已登出）就直接删除，不启动 `claude`；否则以 `CLAUDE_CONFIG_DIR=<档案目录>` 在档案的 `.ccp-workdir` 里启动 `claude` 让用户 `/logout`，退出后再检查一次。只有退出码 44（钥匙串项不存在）才删除档案目录；还在（0）或查询失败（其他退出码）都拒绝删除。删除失败时（Claude Code 退出后留下的进程可能还在往档案目录里写，`rm -rf` 报 Directory not empty）每 0.5 秒重试，最多约 10 秒。
 
 ## service 名的跨端一致性
 
