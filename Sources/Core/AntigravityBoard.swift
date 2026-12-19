@@ -292,7 +292,7 @@ struct AntigravityBoard: Equatable, Sendable {
         var fiveHour: Date?
         var sevenDay: Date?
         for rank in 0...3 {
-            for group in quota.groups where Self.poolRank(of: group) == rank {
+            for group in quota.groups where Self.poolRank(group.kind, displayName: group.displayName) == rank {
                 if fiveHour == nil {
                     fiveHour = group.buckets.first { $0.window == .fiveHour && $0.usage?.resetsAt != nil }?.usage?.resetsAt
                 }
@@ -304,14 +304,15 @@ struct AntigravityBoard: Equatable, Sendable {
         return KnownResets(fiveHour: fiveHour, sevenDay: sevenDay)
     }
 
-    private static func poolRank(of group: AntigravityQuotaGroup) -> Int? {
-        switch group.kind {
+    /// 组在主池优先级 Gemini -> Argon -> Carbon -> Claude & GPT 里的名次（0 最先）；其他组为 nil。
+    /// 统计面板的窗口锚点（knownResets）与菜单栏取哪组的 5 小时剩余（MenuBarContent）共用
+    static func poolRank(_ kind: AntigravityQuotaGroup.Kind, displayName name: String) -> Int? {
+        switch kind {
         case .gemini:
             return 0
         case .thirdParty:
             return 3
         case .other:
-            let name = group.displayName
             if name.localizedCaseInsensitiveContains("argon") { return 1 }
             if name.localizedCaseInsensitiveContains("carbon") { return 2 }
             return nil

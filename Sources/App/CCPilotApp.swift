@@ -20,6 +20,7 @@ struct CCPilotApp: App {
     @AppStorage(MenuBarPreferences.iconOnlyKey) private var menuBarIconOnly = false
     @AppStorage(MenuBarPreferences.hidesClaudeCodeKey) private var menuBarHidesClaudeCode = false
     @AppStorage(MenuBarPreferences.hidesChatGPTKey) private var menuBarHidesChatGPT = false
+    @AppStorage(MenuBarPreferences.hidesAntigravityKey) private var menuBarHidesAntigravity = false
     // Sparkle、"登录时启动"与 ccp 的安装（见 AppDelegate.swift）
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
@@ -55,8 +56,10 @@ struct CCPilotApp: App {
                             claudeCode: current.name, profiles: profiles.profiles,
                             chatgpt: chatgpt.currentName, chatgptProfiles: chatgpt.profiles,
                             reportedPlans: usage.reportedPlans,
+                            antigravity: antigravity.board,
                             preferences: MenuBarToolPreferences(hidesClaudeCode: menuBarHidesClaudeCode,
-                                                                hidesChatGPT: menuBarHidesChatGPT),
+                                                                hidesChatGPT: menuBarHidesChatGPT,
+                                                                hidesAntigravity: menuBarHidesAntigravity),
                             now: usage.now),
                          iconOnly: menuBarIconOnly)
         }

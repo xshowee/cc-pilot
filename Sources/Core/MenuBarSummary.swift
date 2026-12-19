@@ -6,9 +6,10 @@
 //           颜色与列表相同：按剩余百分比的内置阈值，数据超过 30 分钟变灰（见 UsageReading）。
 //
 // 带额度的摘要由 UsageBoard.menuBarSummary(currentProfile:profiles:now:) 生成。
-// 只显示 ChatGPT 一个工具时（chatgpt-profiles ticket 11）也用这两行：上一行是 ChatGPT 的套餐（chatgptPlan），
-// 不知道时同样退回档案名。两行左侧画 tool 的图标（界面 MenuBarImage），区分是哪个工具。
-// 两个工具都显示时改为每行一个工具，见 MenuBarContent。
+// 菜单栏显示的每个来源都是这样一块（ADR 0009，横排见 MenuBarContent），两行左侧画 source 的图标（界面 MenuBarImage）。
+// ChatGPT 的上一行是套餐（chatgptPlan），不知道时同样退回档案名。
+// Antigravity 的上一行是套餐（antigravityTier）去掉 "Google AI " 前缀（"Google AI Ultra" 显示 "Ultra"，
+// 菜单栏放不下全名；面板仍显示全名），不知道套餐或没有当前账号时显示 "Antigravity"（不把邮箱放上菜单栏）。
 
 import Foundation
 
@@ -19,14 +20,27 @@ struct MenuBarSummary: Equatable {
     var fiveHour: UsageReading = .unavailable
     /// 当前档案的订阅等级（凭据优先，见 Profile.displayTier）；不知道时为 nil
     var tier: SubscriptionTier? = nil
-    /// 这两行说的是哪个工具的当前档案
-    var tool: Tool = .claudeCode
-    /// ChatGPT 当前档案的套餐（chatgpt_plan_type 原样，最近一次刷新响应里的优先）；Claude Code 或不知道时为 nil
+    /// 这两行说的是哪一方
+    var source: MenuBarSource = .claudeCode
+    /// ChatGPT 当前档案的套餐（chatgpt_plan_type 原样，最近一次刷新响应里的优先）；其他来源或不知道时为 nil
     var chatgptPlan: String? = nil
+    /// Antigravity 当前账号的套餐（userTier.name 原样，如 "Google AI Ultra"）；其他来源或不知道时为 nil
+    var antigravityTier: String? = nil
 
     /// 第一行的文字。tierName / planName 是 Claude 订阅等级 / ChatGPT 套餐的显示写法（由界面传入，核心不含界面文字）。
     func titleLine(tierName: (SubscriptionTier) -> String, planName: (String) -> String = { $0 }) -> String {
-        tier.map(tierName) ?? chatgptPlan.map(planName) ?? profileName
+        if source == .antigravity {
+            return antigravityTier.map(Self.shortAntigravityTier) ?? "Antigravity"
+        }
+        return tier.map(tierName) ?? chatgptPlan.map(planName) ?? profileName
+    }
+
+    /// 菜单栏上 Antigravity 套餐的写法：去掉开头的 "Google AI "（不分大小写）；去掉后为空时保持原样
+    static func shortAntigravityTier(_ name: String) -> String {
+        let prefix = "Google AI "
+        guard name.count > prefix.count,
+              name.prefix(prefix.count).caseInsensitiveCompare(prefix) == .orderedSame else { return name }
+        return String(name.dropFirst(prefix.count))
     }
 
     /// 第二行的文字。resetText 是"已重置"的本地化写法（由界面传入，核心不含界面文字）。

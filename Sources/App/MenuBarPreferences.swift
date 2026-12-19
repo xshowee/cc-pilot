@@ -10,4 +10,6 @@ enum MenuBarPreferences {
     static let hidesClaudeCodeKey = "menuBarHidesClaudeCode"
     /// true：菜单栏不显示 ChatGPT（chatgpt-profiles ticket 11）；默认 false
     static let hidesChatGPTKey = "menuBarHidesChatGPT"
+    /// true：菜单栏不显示 Antigravity（ADR 0009）；默认 false
+    static let hidesAntigravityKey = "menuBarHidesAntigravity"
 }
