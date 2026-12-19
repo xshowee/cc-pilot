@@ -6,6 +6,28 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>CC Pilot</title>
         <item>
+            <title>0.8.0</title>
+            <pubDate>Sat, 19 Dec 2026 10:12:25 +0800</pubDate>
+            <link>https://github.com/xshowee/cc-pilot</link>
+            <sparkle:fullReleaseNotesLink>https://github.com/xshowee/cc-pilot/releases</sparkle:fullReleaseNotesLink>
+            <sparkle:version>13</sparkle:version>
+            <sparkle:shortVersionString>0.8.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[CC Pilot 0.8.0
+
+- The menu bar now shows one block per source side by side (Claude Code, ChatGPT, Antigravity), each with its icon, plan and remaining 5-hour usage. Antigravity appears once you've added an account: it shows the most recently read account's plan (such as Ultra) and the 5-hour window of the Gemini group (otherwise Argon, Carbon, then Claude and GPT). "Show Antigravity in the menu bar" in the gear menu hides it.
+- `ccp rm` deletes a signed-out profile directly without opening Claude Code, and retries when deleting the directory fails because a process is still writing to it.
+
+---
+
+CC Pilot 0.8.0
+
+- 菜单栏改为每一方一块横排（Claude Code、ChatGPT、Antigravity），每块显示图标、套餐和 5 小时窗口剩余额度。添加过 Antigravity 账号后它也会出现：显示最后读到的账号的套餐（如 Ultra）和 Gemini 组的 5 小时窗口（没有时依次取 Argon、Carbon、Claude 和 GPT 组）；可在齿轮菜单里用"菜单栏显示 Antigravity"隐藏。
+- `ccp rm` 删除已登出的账号时不再打开 Claude Code，直接删除；删除目录因仍有程序写入而失败时会自动重试。
+]]></description>
+            <enclosure url="https://github.com/xshowee/cc-pilot/releases/download/v0.8.0/CCPilot-0.8.0.dmg" length="4755241" type="application/octet-stream" sparkle:edSignature="+2gloHBi13R8wdE4yQK01C0p6UxpUtjVBnz3DmT43MRkezxqX3MjdMuifUfT8sASkFCm0nuFq0GLXqRgY51yBA=="/>
+        </item>
+        <item>
             <title>0.7.3</title>
             <pubDate>Sat, 21 Nov 2026 17:48:01 +0800</pubDate>
             <link>https://github.com/xshowee/cc-pilot</link>
@@ -47,29 +69,9 @@ CC Pilot 0.7.2
 ]]></description>
             <enclosure url="https://github.com/xshowee/cc-pilot/releases/download/v0.7.2/CCPilot-0.7.2.dmg" length="4697461" type="application/octet-stream" sparkle:edSignature="ua0hdQo7JJN21+CsR6Uf1sQS5QhRaUhP4+yaez7ky2kpkNmfVaOfb5U61zgQvtzR5eE1gfFEqHUHuv4vHUuJCw=="/>
         </item>
-        <item>
-            <title>0.7.1</title>
-            <pubDate>Sun, 15 Nov 2026 23:59:04 +0800</pubDate>
-            <link>https://github.com/xshowee/cc-pilot</link>
-            <sparkle:fullReleaseNotesLink>https://github.com/xshowee/cc-pilot/releases</sparkle:fullReleaseNotesLink>
-            <sparkle:version>10</sparkle:version>
-            <sparkle:shortVersionString>0.7.1</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[CC Pilot 0.7.1
-
-- Hide the scrollbar in the side panel, matching the main panel: scrolling is disabled when the content fits on screen, and remains scrollable without showing a scrollbar when it overflows.
-
----
-
-CC Pilot 0.7.1
-
-- 隐藏侧边面板的滚动条，与主面板一致：内容放得下时禁止滚动，超出屏幕可用高度时仍可滚动且不显示滚动条。
-]]></description>
-            <enclosure url="https://github.com/xshowee/cc-pilot/releases/download/v0.7.1/CCPilot-0.7.1.dmg" length="4695869" type="application/octet-stream" sparkle:edSignature="kasOqi8jMwSlu227jn1h55pSA7Zj+13GKsQZWnXZlQVHj5RuwuU3BGdFFYfO0evh/41nGFrbVWkCjnkpqASFDg=="/>
-        </item>
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: XTPuh+DnmnTCfE9ZXDFCu8xZ5+r4ES2foXtI49sSBYW0dQk1ppDA4AM30dZB5rtnj2opoTVsLUKu/lUh1oeBDg==
-length: 5077
+edSignature: jj8Qp0HoiIQlBQ6bXRJzF4sAufcvanakqwKOxWHskJWZ/oWV1E4vtbhBlk5MSJIoCMj9NJOGjK/35qmlN/rTAw==
+length: 5858
 -->
